@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cookwhat/api.dart';
 import 'package:cookwhat/theme.dart';
+import 'package:cookwhat/auto_refresh.dart';
 import 'package:cookwhat/posts/post_widgets.dart';
 import 'package:cookwhat/posts/post_composer.dart';
 import 'package:cookwhat/posts/post_screen.dart';
@@ -26,10 +27,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
   bool _loadingMore = false;
   bool _hasMore = true;
   String? _error;
+  late final AutoRefresher _auto;
 
   @override
   void initState() {
     super.initState();
+    _auto = AutoRefresher(
+      every: const Duration(seconds: 20),
+      refresh: _refreshTop,
+      // don't move the feed while the student is scrolling further down
+      isVisible: () =>
+          isOnTop(this) && !_loading && !_loadingMore && _page == 0 &&
+          (!_scroll.hasClients || _scroll.offset < 300),
+    );
     _scroll.addListener(() {
       if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 600) _more();
     });
@@ -38,6 +48,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   void dispose() {
+    _auto.dispose();
     _debounce?.cancel();
     _search.dispose();
     _scroll.dispose();
@@ -69,6 +80,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Background refresh of the first page (new posts, likes, comments).
+  Future<void> _refreshTop() async {
+    final res = await Future.wait([api('GET', _query(0)), api('GET', '/posts/tags')]);
+    if (!mounted) return;
+    setState(() {
+      _posts = res[0] as List;
+      _popular = (res[1] as List).map((t) => '${t['tag']}').toList();
+      _hasMore = _posts.length == 30;
+    });
   }
 
   Future<void> _more() async {

@@ -4,6 +4,7 @@ import 'package:cookwhat/session.dart';
 import 'package:cookwhat/theme.dart';
 import 'package:cookwhat/posts/post_widgets.dart';
 import 'package:cookwhat/posts/post_composer.dart';
+import 'package:cookwhat/auto_refresh.dart';
 
 /// One post with its comments. Returns true when the post was edited or deleted.
 class PostScreen extends StatefulWidget {
@@ -23,14 +24,22 @@ class _PostScreenState extends State<PostScreen> {
 
   Map get p => widget.post;
 
+  late final AutoRefresher _auto;
+
   @override
   void initState() {
     super.initState();
     _load();
+    _auto = AutoRefresher(
+      every: const Duration(seconds: 15),
+      refresh: _load,
+      isVisible: () => isOnTop(this) && !_sending,
+    );
   }
 
   @override
   void dispose() {
+    _auto.dispose();
     _comment.dispose();
     super.dispose();
   }

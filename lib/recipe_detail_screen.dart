@@ -6,6 +6,7 @@ import 'package:cookwhat/api.dart';
 import 'package:cookwhat/youtube.dart';
 import 'package:cookwhat/theme.dart';
 import 'package:cookwhat/rating.dart';
+import 'package:cookwhat/auto_refresh.dart';
 import 'package:cookwhat/admin/meal_editor.dart';
 import 'package:cookwhat/session.dart';
 import 'package:cookwhat/utils.dart';
@@ -41,16 +42,38 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   final _myComment = TextEditingController();
   bool _posting = false;
 
+  late final AutoRefresher _auto;
+
   @override
   void initState() {
     super.initState();
     _loadReviews();
+    _auto = AutoRefresher(
+      every: const Duration(seconds: 20),
+      refresh: _refreshMeal,
+      isVisible: () => isOnTop(this) && !_posting && !_liking,
+    );
+  }
+
+  /// Background refresh: new photo / name / video / likes from the server, plus reviews.
+  /// Steps are not replaced while cooking, so running timers stay on the right step.
+  Future<void> _refreshMeal() async {
+    final fresh = await api('GET', '/recipes/${_r['id']}') as Map;
+    if (!mounted) return;
+    setState(() {
+      for (final k in ['name', 'image_url', 'video_url', 'cook_minutes', 'difficulty',
+          'categories', 'items', 'like_count', 'liked']) {
+        if (fresh.containsKey(k)) _r[k] = fresh[k];
+      }
+    });
+    await _loadReviews();
   }
 
   bool get _anyTimerRunning => _timers.values.any((t) => t.running);
 
   @override
   void dispose() {
+    _auto.dispose();
     _myComment.dispose();
     for (final t in _timers.values) {
       t.ticker?.cancel();

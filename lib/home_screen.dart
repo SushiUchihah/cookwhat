@@ -8,6 +8,7 @@ import 'package:cookwhat/recipe_detail_screen.dart';
 import 'package:cookwhat/meal_card.dart';
 import 'package:cookwhat/session.dart';
 import 'package:cookwhat/theme.dart';
+import 'package:cookwhat/auto_refresh.dart';
 import 'package:cookwhat/api.dart';
 import 'package:cookwhat/recipe_image.dart';
 import 'package:cookwhat/posts/post_widgets.dart';
@@ -36,6 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final _focus = FocusNode();
   bool _loading = true;
   String? _error;
+  late final AutoRefresher _auto;
 
   // "From the community": Explore posts tagged with the student's ingredients
   List<dynamic> _community = [];
@@ -52,22 +54,31 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _auto = AutoRefresher(
+      every: const Duration(seconds: 30),
+      refresh: () => _load(silent: true),
+      isVisible: () => isOnTop(this) && !_loading,
+    );
     _focus.addListener(() => setState(() {}));
     _load();
   }
 
   @override
   void dispose() {
+    _auto.dispose();
     _search.dispose();
     _focus.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  /// [silent] = background refresh: no spinner, and keep the old data if it fails.
+  Future<void> _load({bool silent = false}) async {
+    if (!silent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final r = await Future.wait([
         http.get(Uri.parse('$baseUrl/recipes?source=system'), headers: authHeaders(json: false)),
@@ -81,8 +92,11 @@ class _HomeScreenState extends State<HomeScreen> {
         _family = buildFamilies(_foods);
         _categories = (json.decode(r[2].body) as List).map((c) => '${c['name']}').toList();
         _loading = false;
+        _error = null;
+        if (silent) _communityKey = ''; // also refresh "From the community"
       });
     } catch (e) {
+      if (silent || !mounted) return;
       setState(() {
         _error = 'Cannot load data. Is the server running?';
         _loading = false;
