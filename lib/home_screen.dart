@@ -584,11 +584,16 @@ class _HomeScreenState extends State<HomeScreen> {
       info: info,
       onTap: () async {
         _focus.unfocus();
-        await Navigator.push(
+        final changed = await Navigator.push(
             context,
             MaterialPageRoute(
                 builder: (_) => RecipeDetailScreen(recipe: r, have: expandHave(_have, _family))));
-        if (mounted) setState(() {}); // show a new rating right away
+        if (!mounted) return;
+        if (changed == true) {
+          _load(); // meal was edited or deleted (e.g. new photo): get the fresh data
+        } else {
+          setState(() {}); // show a new rating / like right away
+        }
       },
     );
   }
