@@ -14,20 +14,33 @@ class ApiError implements Exception {
 }
 
 /// Calls the API with the login token and returns the decoded JSON.
+/// CRUD: GET = read, POST = create, PUT = update, DELETE = delete.
 /// Throws [ApiError] with the server's message when something goes wrong.
 Future<dynamic> api(String method, String path, {Object? body}) async {
-  final req = http.Request(method, Uri.parse('$baseUrl$path'))..headers.addAll(authHeaders());
-  if (body != null) req.body = jsonEncode(body);
+  final url = Uri.parse('$baseUrl$path');
+  final headers = authHeaders(); // Content-Type + "Authorization: Bearer <token>"
+  final data = body == null ? null : jsonEncode(body);
+  final Future<http.Response> call = switch (method) {
+    'GET' => http.get(url, headers: headers),
+    'POST' => http.post(url, headers: headers, body: data),
+    'PUT' => http.put(url, headers: headers, body: data),
+    'DELETE' => http.delete(url, headers: headers, body: data),
+    _ => throw ArgumentError('Unknown method $method'),
+  };
   final http.Response res;
   try {
-    res = await http.Response.fromStream(
-        await req.send().timeout(const Duration(seconds: 20)));
+    res = await call.timeout(const Duration(seconds: 20));
   } catch (_) {
     throw ApiError(0, 'Cannot reach the server');
   }
+  return _decode(res);
+}
+
+/// Turns the server's answer into JSON, or throws ApiError with its message.
+dynamic _decode(http.Response res) {
   dynamic data;
   try {
-    data = res.body.isEmpty ? null : jsonDecode(res.body);
+    data = res.body.isEmpty ? null : json.decode(res.body);
   } catch (_) {
     data = null;
   }

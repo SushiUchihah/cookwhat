@@ -112,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(
                   width: double.infinity,
                   height: 48,
-                  child: FilledButton(
+                  child: ElevatedButton(
                     onPressed: _loading ? null : _login,
                     child: _loading
                         ? const SizedBox(

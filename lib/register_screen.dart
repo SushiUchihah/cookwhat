@@ -97,7 +97,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             SizedBox(
               width: double.infinity,
               height: 48,
-              child: FilledButton(
+              child: ElevatedButton(
                 onPressed: _loading ? null : _register,
                 child: _loading
                     ? const SizedBox(

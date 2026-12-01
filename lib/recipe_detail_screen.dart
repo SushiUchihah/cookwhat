@@ -12,7 +12,6 @@ import 'package:cookwhat/session.dart';
 import 'package:cookwhat/utils.dart';
 import 'package:cookwhat/matcher.dart';
 import 'package:cookwhat/recipe_image.dart';
-import 'package:cookwhat/recipe_form_screen.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   final Map recipe;
@@ -34,6 +33,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   final Map<int, _StepTimer> _timers = {}; // step index -> its timer
 
   Map get _r => widget.recipe;
+
+  // Shopping list items already bought (ticked)
+  final Set<String> _bought = {};
 
   // Ratings & comments
   List<dynamic> _reviews = [];
@@ -175,14 +177,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     }
   }
 
-  /// Admins get the full meal editor; owners get the simple post form.
+  /// Admins edit meals with the full meal editor.
   Future<void> _edit() async {
     final ok = await Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (_) => isAdmin
-              ? MealEditor(recipe: _r)
-              : RecipeFormScreen(recipe: Map<String, dynamic>.from(_r))),
+          builder: (_) => MealEditor(recipe: _r)),
     );
     if (ok == true && mounted) Navigator.pop(context, true);
   }
@@ -195,10 +195,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final extras = items.where((i) => !i.seasoning && i.isOptional).toList();
     final seasonings = items.where((i) => i.seasoning).toList();
     final cats = ((_r['categories'] as List?) ?? []).map((c) => '$c').toList();
-    final isMine = isAdmin ||
-        (currentUser != null &&
-            _r['created_by'] != null &&
-            _r['created_by'] == currentUser!['id']);
+    final isMine = isAdmin; // only admins edit or delete meals
 
     final buyFood = slots
         .where((s) => !s.any((i) => have.contains(i.name)))
@@ -768,7 +765,27 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             const Text('🛒 Shopping list',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            for (final s in shopping) Text('• $s'),
+            const Text('Tick items as you buy them', style: TextStyle(fontSize: 12)),
+            for (final s in shopping)
+              Row(children: [
+                Checkbox(
+                  value: _bought.contains(s),
+                  onChanged: (v) => setState(() => v == true ? _bought.add(s) : _bought.remove(s)),
+                ),
+                Expanded(
+                  child: Text(s,
+                      style: TextStyle(
+                        decoration: _bought.contains(s) ? TextDecoration.lineThrough : null,
+                        color: _bought.contains(s) ? Colors.grey : null,
+                      )),
+                ),
+              ]),
+            if (shopping.isNotEmpty && shopping.every(_bought.contains))
+              const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: Text('✅ Got everything, time to cook!',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
+              ),
             if (unanswered > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
