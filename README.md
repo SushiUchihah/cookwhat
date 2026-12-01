@@ -17,9 +17,14 @@ suggests quick, easy meals you can cook now, or with just one or two things to b
 Flutter (Material 3) · `http` · `image_picker` · `url_launcher`  
 Backend: [dinner_api](../dinner_api) (Express + TiDB, deployed on Vercel)
 
+## Try it
+- **In a browser (phone or laptop):** https://cookwhat-ten.vercel.app
+- **API:** https://dinner-api-lake.vercel.app
+
 ## Run
 1. Set the API address in `lib/config.dart` (`baseUrl`)
 2. `flutter pub get`
-3. `flutter run`
+3. `flutter run` (Android) or `flutter run -d chrome` (browser)
 
-Tests: `flutter test`
+Tests: `flutter test`  
+Publish the web version: `.\deploy-web.ps1`

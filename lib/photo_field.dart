@@ -39,7 +39,7 @@ class _PhotoFieldState extends State<PhotoField> {
     if (file == null) return; // cancelled
     _setUploading(true);
     try {
-      widget.onChanged(await uploadPhoto(file.path));
+      widget.onChanged(await uploadPhoto(file));
     } on ApiError catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));

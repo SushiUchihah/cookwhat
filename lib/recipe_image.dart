@@ -34,6 +34,8 @@ Widget recipeImage(Map r, {double? width, double height = 160}) {
         width: width,
         height: height,
         fit: BoxFit.cover,
+        // in a web browser, show images from sites that block app access as normal web images
+        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
         loadingBuilder: (c, child, p) => p == null ? child : placeholder(),
         errorBuilder: (c, e, s) => placeholder());
   }

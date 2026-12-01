@@ -1,11 +1,11 @@
 {
-    "name": "cookwhat",
-    "short_name": "cookwhat",
+    "name": "CookWhat?",
+    "short_name": "CookWhat?",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFF8E8",
+    "theme_color": "#FFC22E",
+    "description": "Easy meals from what you already have.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

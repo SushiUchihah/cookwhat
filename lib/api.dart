@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:cookwhat/config.dart';
 import 'package:cookwhat/session.dart';
 
@@ -37,11 +38,14 @@ Future<dynamic> api(String method, String path, {Object? body}) async {
   return data;
 }
 
-/// Uploads a photo file and returns its URL (/uploads/... locally, https://... on Vercel).
-Future<String> uploadPhoto(String filePath) async {
+/// Uploads a picked photo and returns its URL (/uploads/... locally, https://... on Vercel).
+/// Reads the photo's bytes (not a file path), so it works on phones AND in web browsers.
+Future<String> uploadPhoto(XFile file) async {
+  var name = file.name.isEmpty ? 'photo.jpg' : file.name;
+  if (!RegExp(r'\.(jpe?g|png|webp)$', caseSensitive: false).hasMatch(name)) name = '$name.jpg';
   final req = http.MultipartRequest('POST', Uri.parse('$baseUrl/upload'))
     ..headers.addAll(authHeaders(json: false))
-    ..files.add(await http.MultipartFile.fromPath('photo', filePath));
+    ..files.add(http.MultipartFile.fromBytes('photo', await file.readAsBytes(), filename: name));
   final http.Response res;
   try {
     res = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 40)));

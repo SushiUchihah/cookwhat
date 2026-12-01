@@ -38,6 +38,7 @@ class YoutubeCard extends StatelessWidget {
               Image.network(
                 'https://img.youtube.com/vi/$id/hqdefault.jpg',
                 fit: BoxFit.cover,
+                webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                 errorBuilder: (c, e, s) => Container(color: Colors.black12),
               ),
               Center(
