@@ -75,7 +75,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   Text(me ? '${widget.name} (you)' : widget.name,
                       style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  Text('${_posts.length} posts  ·  ❤️ $likes likes received'),
+                  Text('${_posts.length} post${_posts.length == 1 ? '' : 's'}  ·  ❤️ $likes like${likes == 1 ? '' : 's'} received'),
                 ]),
               ),
             ]),
