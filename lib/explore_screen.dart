@@ -10,7 +10,10 @@ import 'package:cookwhat/posts/post_screen.dart';
 /// Explore = the community feed. Students share posts (text + photo) with #hashtags,
 /// like ❤️ and comment 💬. Search by text or #hashtag.
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key});
+  /// Hashtags to start with (from Home: the student's ingredients, e.g. egg, mama)
+  final List<String> initialTags;
+  final VoidCallback? onTagsCleared;
+  const ExploreScreen({super.key, this.initialTags = const [], this.onTagsCleared});
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
 }
@@ -22,6 +25,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   List<dynamic> _posts = [];
   List<String> _popular = [];
   String? _tag; // active #hashtag filter
+  late List<String> _tags = widget.initialTags; // "posts about your ingredients" (any of these)
   int _page = 0;
   bool _loading = true;
   bool _loadingMore = false;
@@ -57,7 +61,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   String _query(int page) {
     final q = Uri.encodeQueryComponent(_search.text.trim());
-    final tag = _tag == null ? '' : '&tag=${Uri.encodeQueryComponent(_tag!)}';
+    final tag = _tag != null
+        ? '&tag=${Uri.encodeQueryComponent(_tag!)}'
+        : _tags.isNotEmpty
+            ? '&tags=${_tags.map(Uri.encodeQueryComponent).join(',')}'
+            : '';
     return '/posts?page=$page&q=$q$tag';
   }
 
@@ -111,7 +119,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
   }
 
+  void _clearIngredientTags() {
+    setState(() => _tags = []);
+    widget.onTagsCleared?.call();
+    _load();
+  }
+
   void _filterTag(String? tag) {
+    if (_tags.isNotEmpty) {
+      _tags = [];
+      widget.onTagsCleared?.call();
+    }
     _search.clear();
     setState(() => _tag = tag);
     _load();
@@ -184,6 +202,30 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
             ),
             const SizedBox(height: 8),
+            if (_tags.isNotEmpty)
+              Container(
+                margin: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+                decoration: BoxDecoration(
+                  color: AppColors.butter,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(children: [
+                  const Icon(Icons.kitchen_outlined, size: 18),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Posts about your ingredients: ${_tags.where((t) => !t.contains('_')).map((t) => '#$t').take(6).join(' ')}',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Show all posts',
+                    icon: const Icon(Icons.close),
+                    onPressed: _clearIngredientTags,
+                  ),
+                ]),
+              ),
             if (_popular.isNotEmpty || _tag != null)
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -249,7 +291,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           const Text('🍳', style: TextStyle(fontSize: 48)),
           const SizedBox(height: 8),
           Text(
-            _tag != null || _search.text.isNotEmpty
+            _tag != null || _tags.isNotEmpty || _search.text.isNotEmpty
                 ? 'No posts found. Try another word or #hashtag.'
                 : 'No posts yet. Be the first to share what you cooked!',
             textAlign: TextAlign.center,

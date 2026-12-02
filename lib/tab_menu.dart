@@ -14,6 +14,7 @@ class TabMenu extends StatefulWidget {
 
 class _TabMenuState extends State<TabMenu> {
   int _index = 0;
+  List<String> _exploreTags = []; // set by Home: "see posts about my ingredients"
 
   @override
   Widget build(BuildContext context) {
@@ -23,14 +24,23 @@ class _TabMenuState extends State<TabMenu> {
     final tabs = <(NavigationDestination, Widget)>[
       (
         const NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-        const HomeScreen(),
+        HomeScreen(
+          onSeePosts: (tags) => setState(() {
+            _exploreTags = tags;
+            _index = 1; // Explore tab
+          }),
+        ),
       ),
       (
         const NavigationDestination(
           icon: Icon(Icons.explore),
           label: 'Explore',
         ),
-        const ExploreScreen(),
+        ExploreScreen(
+          key: ValueKey(_exploreTags.join(',')),
+          initialTags: _exploreTags,
+          onTagsCleared: () => _exploreTags = [],
+        ),
       ),
       (
         const NavigationDestination(

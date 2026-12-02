@@ -76,7 +76,7 @@ class _PostComposerState extends State<PostComposer> {
         .map((m) => m.group(0)!.substring(1).toLowerCase())
         .toSet();
     final suggestions = {..._popular, ..._starter}.where((t) => !used.contains(t)).take(14);
-    final name = '${currentUser?['fname'] ?? ''}';
+    final name = _isEdit ? '${widget.post!['author'] ?? ''}' : '${currentUser?['fname'] ?? ''}';
 
     return Scaffold(
       appBar: AppBar(

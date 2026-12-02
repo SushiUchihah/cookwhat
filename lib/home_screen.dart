@@ -10,12 +10,11 @@ import 'package:cookwhat/session.dart';
 import 'package:cookwhat/theme.dart';
 import 'package:cookwhat/auto_refresh.dart';
 import 'package:cookwhat/api.dart';
-import 'package:cookwhat/recipe_image.dart';
-import 'package:cookwhat/posts/post_widgets.dart';
-import 'package:cookwhat/posts/post_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  /// Opens Explore showing posts tagged with these ingredients (#egg, #mama…)
+  final void Function(List<String> tags)? onSeePosts;
+  const HomeScreen({super.key, this.onSeePosts});
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -39,17 +38,29 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _error;
   late final AutoRefresher _auto;
 
-  // "From the community": Explore posts tagged with the student's ingredients
-  List<dynamic> _community = [];
+  // How many Explore posts use the student's ingredients (shown as a small link, not a list)
+  int _communityCount = 0;
   String _communityKey = '';
 
   // Filters (behind the filter button)
   String _category = 'All';
   bool _nothingToBuy = false;
   int? _maxMinutes; // null = any time
+  String _sort = 'best'; // see _sorts
+
+  static const _sorts = {
+    'best': 'Best match',
+    'ready': 'Ready to cook',
+    'easy': 'Easiest',
+    'quick': 'Quickest',
+    'rating': 'Top rated',
+  };
 
   int get _activeFilters =>
-      (_category != 'All' ? 1 : 0) + (_nothingToBuy ? 1 : 0) + (_maxMinutes != null ? 1 : 0);
+      (_category != 'All' ? 1 : 0) +
+      (_nothingToBuy ? 1 : 0) +
+      (_maxMinutes != null ? 1 : 0) +
+      (_sort != 'best' ? 1 : 0);
 
   @override
   void initState() {
@@ -194,11 +205,23 @@ class _HomeScreenState extends State<HomeScreen> {
                             _category = 'All';
                             _nothingToBuy = false;
                             _maxMinutes = null;
+                            _sort = 'best';
                           }),
                   child: const Text('Reset'),
                 ),
               ]),
               const SizedBox(height: 8),
+              Text('Sort by', style: label),
+              const SizedBox(height: 6),
+              Wrap(spacing: 8, runSpacing: 6, children: [
+                for (final e in _sorts.entries)
+                  ChoiceChip(
+                    label: Text(e.value),
+                    selected: _sort == e.key,
+                    onSelected: (_) => update(() => _sort = e.key),
+                  ),
+              ]),
+              const SizedBox(height: 16),
               Text('Category', style: label),
               const SizedBox(height: 6),
               Wrap(spacing: 8, runSpacing: 6, children: [
@@ -269,7 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (_focus.hasFocus || _search.text.isNotEmpty) _searchHelp(),
           if (_have.isNotEmpty) _kitchenRow(),
           if (_activeFilters > 0) _activeFilterRow(),
-          if (_have.isNotEmpty && _community.isNotEmpty) _communityStrip(),
+          if (_have.isNotEmpty && _communityCount > 0 && widget.onSeePosts != null) _communityLink(),
           const SizedBox(height: 12),
           ..._results(),
         ],
@@ -334,7 +357,12 @@ class _HomeScreenState extends State<HomeScreen> {
           isLabelVisible: _activeFilters > 0,
           label: Text('$_activeFilters'),
           child: IconButton.filledTonal(
-            style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.brown),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: AppColors.brown,
+              minimumSize: const Size(52, 52),
+            ),
+            iconSize: 26,
             tooltip: 'Filters',
             onPressed: _openFilters,
             icon: const Icon(Icons.tune),
@@ -404,6 +432,8 @@ class _HomeScreenState extends State<HomeScreen> {
             _filterChip('≤ $_maxMinutes min', () => _maxMinutes = null),
           if (_nothingToBuy)
             _filterChip('Nothing to buy', () => _nothingToBuy = false),
+          if (_sort != 'best')
+            _filterChip('Sort: ${_sorts[_sort]}', () => _sort = 'best'),
         ]),
       );
 
@@ -436,94 +466,63 @@ class _HomeScreenState extends State<HomeScreen> {
     if (key == _communityKey) return;
     _communityKey = key;
     if (_have.isEmpty) {
-      _community = [];
+      _communityCount = 0;
       return;
     }
     final tags = _tagsFor(_have).map(Uri.encodeQueryComponent).join(',');
     api('GET', '/posts?tags=$tags').then((list) {
-      if (mounted && key == _communityKey) setState(() => _community = (list as List).take(10).toList());
+      if (mounted && key == _communityKey) setState(() => _communityCount = (list as List).length);
     }).catchError((_) {});
   }
 
-  Widget _communityStrip() => Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('💬 From the community',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          const Text('Posts from other students using your ingredients'),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 214,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _community.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (_, i) => _miniPost(_community[i] as Map),
-            ),
-          ),
-        ]),
-      );
-
-  Widget _miniPost(Map p) {
-    final image = '${p['image_url'] ?? ''}';
-    return SizedBox(
-      width: 200,
-      child: Card(
-        margin: const EdgeInsets.only(bottom: 6),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () async {
-            await Navigator.push(context, MaterialPageRoute(builder: (_) => PostScreen(post: p)));
-            if (mounted) setState(() {});
-          },
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            image.isEmpty
-                ? Container(
-                    height: 96,
-                    color: AppColors.butter,
-                    alignment: Alignment.center,
-                    child: const Text('💬', style: TextStyle(fontSize: 36)),
-                  )
-                : recipeImage({'image_url': image}, width: 200, height: 96),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
-              child: HashtagText('${p['body'] ?? ''}',
-                  maxLines: 3, style: const TextStyle(fontSize: 13, height: 1.3, color: AppColors.brown)),
-            ),
-            const Spacer(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+  /// One slim line under the ingredients. Meals stay first; posts live in Explore.
+  Widget _communityLink() => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Material(
+          color: AppColors.butter,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => widget.onSeePosts!(_tagsFor(_have)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(children: [
+                const Text('💬'),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: Text('${p['author']}',
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    '${_communityCount >= 30 ? '30+' : _communityCount} community '
+                    'post${_communityCount == 1 ? '' : 's'} about '
+                    '${_have.map((h) => '#${h.replaceAll(' ', '')}').join(' ')}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
-                const Icon(Icons.favorite_rounded, size: 14, color: AppColors.tomato),
-                Text(' ${p['like_count'] ?? 0}', style: const TextStyle(fontSize: 12)),
+                const Text('Explore', style: TextStyle(fontWeight: FontWeight.w800)),
+                const Icon(Icons.chevron_right),
               ]),
             ),
-          ]),
+          ),
         ),
-      ),
-    );
-  }
+      );
 
   List<Widget> _results() {
     final pool = _recipes.cast<Map>().where((r) => _inCategory(r) && _inTime(r)).toList();
 
-    // Nothing typed yet: browse, easiest and quickest first
+    // Nothing typed yet: browse (default: easiest and quickest first)
     if (_have.isEmpty) {
-      pool.sort((a, b) {
-        final ea = matchRecipe(a, const {})!, eb = matchRecipe(b, const {})!;
-        final c = ea.difficulty.compareTo(eb.difficulty);
-        return c != 0 ? c : ea.minutes.compareTo(eb.minutes);
-      });
+      final browse = pool.map((r) => matchRecipe(r, const {})!).toList()
+        ..sort(_sort == 'best' ? _bySort('easy') : _bySort(_sort));
       return [
-        _header(_category == 'All' ? 'Quick meals' : '$_category meals', pool.length,
-            sub: _category == 'All' ? 'Tell us what you have to get suggestions' : null),
-        if (pool.isEmpty) _empty('No meals match these filters yet'),
-        for (final r in pool) _card(r, null),
+        _header(_category == 'All' ? 'Quick meals' : '$_category meals', browse.length,
+            sub: _sort != 'best'
+                ? 'Sorted: ${_sorts[_sort]}'
+                : _category == 'All'
+                    ? 'Tell us what you have to get suggestions'
+                    : null),
+        if (browse.isEmpty) _empty('No meals match these filters yet'),
+        for (final m in browse) _card(m.recipe, null),
       ];
     }
 
@@ -538,6 +537,15 @@ class _HomeScreenState extends State<HomeScreen> {
         _empty(_activeFilters > 0
             ? 'Nothing matches these filters. Try turning some off.'
             : 'No meal uses these ingredients yet. Try adding more.')
+      ];
+    }
+    // A chosen sort shows one simple list instead of the match groups
+    if (_sort != 'best') {
+      matches.sort(_bySort(_sort));
+      return [
+        _header('Sorted: ${_sorts[_sort]}', matches.length,
+            sub: 'Meals using your ingredients'),
+        for (final m in matches) _card(m.recipe, m),
       ];
     }
     const titles = {
@@ -555,6 +563,31 @@ class _HomeScreenState extends State<HomeScreen> {
       out.add(const SizedBox(height: 8));
     }
     return out;
+  }
+
+  /// Sort orders for the "Sort by" filter.
+  Comparator<RecipeMatch> _bySort(String sort) {
+    double rating(RecipeMatch m) => ((m.recipe['avg_rating'] as num?) ?? -1).toDouble();
+    int ratings(RecipeMatch m) => ((m.recipe['rating_count'] as num?) ?? 0).toInt();
+    return switch (sort) {
+      // fewest things to buy, then uses more of yours, then easier/quicker
+      'ready' => (a, b) =>
+          a.missing.length != b.missing.length
+              ? a.missing.length.compareTo(b.missing.length)
+              : b.used.length != a.used.length
+                  ? b.used.length.compareTo(a.used.length)
+                  : a.difficulty != b.difficulty
+                      ? a.difficulty.compareTo(b.difficulty)
+                      : a.minutes.compareTo(b.minutes),
+      'easy' => (a, b) =>
+          a.difficulty != b.difficulty ? a.difficulty.compareTo(b.difficulty) : a.minutes.compareTo(b.minutes),
+      'quick' => (a, b) =>
+          a.minutes != b.minutes ? a.minutes.compareTo(b.minutes) : a.difficulty.compareTo(b.difficulty),
+      'rating' => (a, b) => rating(a) != rating(b)
+          ? rating(b).compareTo(rating(a))
+          : ratings(b).compareTo(ratings(a)),
+      _ => compareMatches,
+    };
   }
 
   Widget _header(String text, int count, {String? sub}) => Padding(

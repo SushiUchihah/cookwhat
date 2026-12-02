@@ -4,6 +4,7 @@ import 'package:cookwhat/api.dart';
 import 'package:cookwhat/session.dart';
 import 'package:cookwhat/theme.dart';
 import 'package:cookwhat/recipe_image.dart';
+import 'package:cookwhat/posts/user_profile_screen.dart';
 
 /// #hashtags in any language (keeps Thai vowel/tone marks). Same rule as the server.
 final hashtagPattern = RegExp(r'#[\p{L}\p{M}\p{N}_]+', unicode: true);
@@ -67,7 +68,16 @@ class PostCard extends StatefulWidget {
   final VoidCallback? onOpen; // open comments
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
-  const PostCard({super.key, required this.post, this.onTag, this.onOpen, this.onEdit, this.onDelete});
+  final bool openAuthor; // tap the name/avatar to open their profile
+  const PostCard({
+    super.key,
+    required this.post,
+    this.onTag,
+    this.onOpen,
+    this.onEdit,
+    this.onDelete,
+    this.openAuthor = true,
+  });
 
   @override
   State<PostCard> createState() => _PostCardState();
@@ -118,20 +128,36 @@ class _PostCardState extends State<PostCard> {
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 4, 6),
           child: Row(children: [
-            avatar(author, highlight: mine),
-            const SizedBox(width: 10),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(mine ? '$author (you)' : author,
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
-                Text(timeAgo(p['created_at']), style: Theme.of(context).textTheme.bodySmall),
-              ]),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: !widget.openAuthor || p['user_id'] == null
+                    ? null
+                    : () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => UserProfileScreen(
+                                userId: (p['user_id'] as num).toInt(), name: author),
+                          ),
+                        ),
+                child: Row(children: [
+                  avatar(author, highlight: mine),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(mine ? '$author (you)' : author,
+                          style: const TextStyle(fontWeight: FontWeight.w800)),
+                      Text(timeAgo(p['created_at']), style: Theme.of(context).textTheme.bodySmall),
+                    ]),
+                  ),
+                ]),
+              ),
             ),
             if (canManage && (widget.onEdit != null || widget.onDelete != null))
               PopupMenuButton<String>(
                 onSelected: (v) => v == 'edit' ? widget.onEdit?.call() : widget.onDelete?.call(),
                 itemBuilder: (_) => [
-                  if (mine && widget.onEdit != null)
+                  if (widget.onEdit != null)
                     const PopupMenuItem(value: 'edit', child: Text('Edit post')),
                   if (widget.onDelete != null)
                     const PopupMenuItem(value: 'delete', child: Text('Delete post')),
