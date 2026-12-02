@@ -535,29 +535,37 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// One compact, scrollable line of what the student has.
+  /// What the student has: one line that scrolls sideways (swipe or drag),
+  /// with "Clear" pinned on the right so it never slides off the screen.
   Widget _kitchenRow() => Padding(
     padding: const EdgeInsets.only(top: 8),
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final h in _have)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: InputChip(
-                label: Text(cap(h)),
-                selected: true,
-                showCheckmark: false,
-                visualDensity: VisualDensity.compact,
-                onDeleted: () => setState(() => _have.remove(h)),
-              ),
+    child: Row(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final h in _have)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: InputChip(
+                      label: Text(cap(h)),
+                      selected: true,
+                      showCheckmark: false,
+                      visualDensity: VisualDensity.compact,
+                      onDeleted: () => setState(() => _have.remove(h)),
+                    ),
+                  ),
+              ],
             ),
-          TextButton(
-            onPressed: () => setState(() => _have.clear()),
-            child: const Text('Clear'),
           ),
-        ],
-      ),
+        ),
+        TextButton(
+          onPressed: () => setState(() => _have.clear()),
+          child: Text('Clear (${_have.length})'),
+        ),
+      ],
     ),
   );
 
