@@ -23,21 +23,16 @@ class RecipeDetailScreen extends StatefulWidget {
 }
 
 class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
-  // Seasoning name -> true (have it) / false (don't). Asked every time,
-  // because a student can run out of soy sauce since last time.
   final Map<String, bool> _answers = {};
 
-  // Cooking mode
   late final List<String> _steps = parseSteps('${widget.recipe['steps'] ?? ''}');
   final Set<int> _doneSteps = {};
-  final Map<int, _StepTimer> _timers = {}; // step index -> its timer
+  final Map<int, _StepTimer> _timers = {};
 
   Map get _r => widget.recipe;
 
-  // Shopping list items already bought (ticked)
   final Set<String> _bought = {};
 
-  // Ratings & comments
   List<dynamic> _reviews = [];
   bool _reviewsLoading = true;
   int _myRating = 0;
@@ -57,8 +52,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     );
   }
 
-  /// Background refresh: new photo / name / video / likes from the server, plus reviews.
-  /// Steps are not replaced while cooking, so running timers stay on the right step.
   Future<void> _refreshMeal() async {
     final fresh = await api('GET', '/recipes/${_r['id']}') as Map;
     if (!mounted) return;
@@ -177,7 +170,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     }
   }
 
-  /// Admins edit meals with the full meal editor.
   Future<void> _edit() async {
     final ok = await Navigator.push(
       context,
@@ -195,7 +187,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final extras = items.where((i) => !i.seasoning && i.isOptional).toList();
     final seasonings = items.where((i) => i.seasoning).toList();
     final cats = ((_r['categories'] as List?) ?? []).map((c) => '$c').toList();
-    final isMine = isAdmin; // only admins edit or delete meals
+    final isMine = isAdmin;
 
     final buyFood = slots
         .where((s) => !s.any((i) => have.contains(i.name)))
@@ -304,7 +296,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     );
   }
 
-  /// ❤️ like / unlike this meal (one per account). Liked meals appear in Favorites.
   bool _liking = false;
   Future<void> _toggleLike() async {
     if (_liking || currentUser == null) return;
@@ -389,7 +380,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         avg == null ? 'No ratings yet' : '${avg.toStringAsFixed(1)}  ($count)');
   }
 
-  // ---------------- Ratings & comments ----------------
 
   Future<void> _loadReviews() async {
     try {
@@ -403,7 +393,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           _myRating = (mine.first['rating'] as num).toInt();
           _myComment.text = '${mine.first['comment'] ?? ''}';
         }
-        // keep the meal's average up to date (Home shows it on the card)
         final ratings = list.map((v) => (v['rating'] as num).toDouble()).toList();
         _r['rating_count'] = ratings.length;
         _r['avg_rating'] = ratings.isEmpty
@@ -464,7 +453,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final count = (_r['rating_count'] as num?)?.toInt() ?? 0;
     final hasMine = _reviews.any((v) => v['user_id'] == currentUser?['id']);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      // summary
       Card(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -480,7 +468,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           ]),
         ),
       ),
-      // your review
       if (currentUser != null)
         Card(
           color: AppColors.butter,
@@ -640,7 +627,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     );
   }
 
-  /// Bar at the bottom so running timers stay visible while scrolling.
   Widget _timerBar() {
     final entries = _timers.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
     return SafeArea(
@@ -812,7 +798,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 }
 
 class _StepTimer {
-  final int total; // seconds
+  final int total;
   int left;
   Timer? ticker;
   _StepTimer(this.total) : left = total;

@@ -6,6 +6,6 @@ void main() {
   testWidgets('Splash screen shows app name', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: SplashScreen()));
     expect(find.text('CookWhat?'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3)); // let the 2s timer finish
+    await tester.pump(const Duration(seconds: 3));
   });
 }

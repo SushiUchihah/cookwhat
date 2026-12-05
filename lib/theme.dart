@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Warm, appetising colours: sunny yellow + amber, tomato-red accents, cream background.
-/// Text stays dark brown so it is easy to read on yellow.
 class AppColors {
-  static const yellow = Color(0xFFFFC22E); // main buttons, highlights
-  static const amber = Color(0xFFF59E0B); // stronger yellow-orange
-  static const tomato = Color(0xFFE4572E); // accents: "buy", badges
-  static const cream = Color(0xFFFFF8E8); // page background
-  static const butter = Color(0xFFFFEDB8); // soft yellow fills
-  static const brown = Color(0xFF3B2A1A); // text on yellow
-  static const herb = Color(0xFF3F9142); // "you have it" green
+  static const yellow = Color(0xFFFFC22E);
+  static const amber = Color(0xFFF59E0B);
+  static const tomato = Color(0xFFE4572E);
+  static const cream = Color(0xFFFFF8E8);
+  static const butter = Color(0xFFFFEDB8);
+  static const brown = Color(0xFF3B2A1A);
+  static const herb = Color(0xFF3F9142);
   static const star = Color(0xFFFFB300);
 
-  /// Header gradient (Home banner, splash, login)
   static const sunrise = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,

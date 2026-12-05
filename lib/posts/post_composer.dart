@@ -5,9 +5,8 @@ import 'package:cookwhat/theme.dart';
 import 'package:cookwhat/photo_field.dart';
 import 'package:cookwhat/posts/post_widgets.dart';
 
-/// Write or edit a post: text with #hashtags + optional photo.
 class PostComposer extends StatefulWidget {
-  final Map? post; // null = new post
+  final Map? post;
   const PostComposer({super.key, this.post});
 
   @override
@@ -21,7 +20,6 @@ class _PostComposerState extends State<PostComposer> {
   bool _saving = false;
   List<String> _popular = [];
 
-  // Handy tags so students know what to write
   static const _starter = ['egg', 'mama', 'rice', 'chicken', 'tuna', 'sausage', 'bread', '5min', 'microwave', 'cheap'];
 
   bool get _isEdit => widget.post != null;

@@ -7,10 +7,7 @@ import 'package:cookwhat/posts/post_widgets.dart';
 import 'package:cookwhat/posts/post_composer.dart';
 import 'package:cookwhat/posts/post_screen.dart';
 
-/// Explore = the community feed. Students share posts (text + photo) with #hashtags,
-/// like ❤️ and comment 💬. Search by text or #hashtag.
 class ExploreScreen extends StatefulWidget {
-  /// Hashtags to start with (from Home: the student's ingredients, e.g. egg, mama)
   final List<String> initialTags;
   final VoidCallback? onTagsCleared;
   const ExploreScreen({super.key, this.initialTags = const [], this.onTagsCleared});
@@ -24,8 +21,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Timer? _debounce;
   List<dynamic> _posts = [];
   List<String> _popular = [];
-  String? _tag; // active #hashtag filter
-  late List<String> _tags = widget.initialTags; // "posts about your ingredients" (any of these)
+  String? _tag;
+  late List<String> _tags = widget.initialTags;
   int _page = 0;
   bool _loading = true;
   bool _loadingMore = false;
@@ -39,7 +36,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
     _auto = AutoRefresher(
       every: const Duration(seconds: 20),
       refresh: _refreshTop,
-      // don't move the feed while the student is scrolling further down
       isVisible: () =>
           isOnTop(this) && !_loading && !_loadingMore && _page == 0 &&
           (!_scroll.hasClients || _scroll.offset < 300),
@@ -90,7 +86,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
   }
 
-  /// Background refresh of the first page (new posts, likes, comments).
   Future<void> _refreshTop() async {
     final res = await Future.wait([api('GET', _query(0)), api('GET', '/posts/tags')]);
     if (!mounted) return;
@@ -113,7 +108,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
         _hasMore = next.length == 30;
       });
     } on ApiError {
-      // try again on next scroll
     } finally {
       if (mounted) setState(() => _loadingMore = false);
     }
@@ -147,7 +141,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     if (changed == true) {
       _load();
     } else if (mounted) {
-      setState(() {}); // like/comment counts may have changed
+      setState(() {});
     }
   }
 

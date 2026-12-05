@@ -7,8 +7,6 @@ import 'package:cookwhat/admin/admin_list.dart';
 import 'package:cookwhat/admin/meal_editor.dart';
 import 'package:cookwhat/posts/post_screen.dart';
 
-/// Admin panel: search, add, edit and delete meals, ingredients, categories, users and photos.
-/// Only shown to admins; the server also checks every request.
 class AdminScreen extends StatelessWidget {
   const AdminScreen({super.key});
 
@@ -43,7 +41,6 @@ class AdminScreen extends StatelessWidget {
     );
   }
 
-  // ---------- Meals ----------
   Widget _meals() => AdminList(
         path: '/admin/recipes',
         searchHint: 'Search meals',
@@ -64,7 +61,6 @@ class AdminScreen extends StatelessWidget {
         deletePath: (m) => '/admin/recipes/${m['id']}',
       );
 
-  // ---------- Explore posts ----------
   Widget _posts() => AdminList(
         path: '/posts',
         searchHint: 'Search posts, names or #hashtag',
@@ -77,13 +73,12 @@ class AdminScreen extends StatelessWidget {
         title: (p) => '${p['body'] ?? ''}'.trim().isEmpty ? '(photo only)' : '${p['body']}'.trim(),
         subtitle: (p) => 'by ${p['author']} • ❤️ ${p['like_count']} • 💬 ${p['comment_count']}',
         onEdit: (ctx, p) => p == null
-            ? Future.value(false) // admins post from the Explore tab like everyone else
+            ? Future.value(false)
             : Navigator.push<bool>(ctx, MaterialPageRoute(builder: (_) => PostScreen(post: p))),
         deleteQuestion: (p) => 'The post, its photo, likes and comments will be deleted.',
         deletePath: (p) => '/posts/${p['id']}',
       );
 
-  // ---------- Ingredients ----------
   Widget _ingredients() => AdminList(
         path: '/admin/ingredients',
         searchHint: 'Search name, other names or type',
@@ -102,7 +97,6 @@ class AdminScreen extends StatelessWidget {
         deletePath: (i) => '/admin/ingredients/${i['id']}',
       );
 
-  // ---------- Categories ----------
   Widget _categories() => AdminList(
         path: '/admin/categories',
         searchHint: 'Search categories',
@@ -113,7 +107,6 @@ class AdminScreen extends StatelessWidget {
         deletePath: (c) => '/admin/categories/${c['id']}',
       );
 
-  // ---------- Users ----------
   Widget _users() => AdminList(
         path: '/admin/users',
         searchHint: 'Search name or username',
@@ -124,13 +117,12 @@ class AdminScreen extends StatelessWidget {
         subtitle: (u) => '${u['username']} • ${u['posts']} posts',
         onEdit: (ctx, u) => showDialog<bool>(context: ctx, builder: (_) => _UserDialog(item: u)),
         deleteQuestion: (u) => u['id'] == currentUser?['id']
-            ? null // can't delete yourself
+            ? null
             : 'Their ${u['posts']} Explore posts and their favorites will be deleted too.',
         deletePath: (u) => '/admin/users/${u['id']}',
       );
 }
 
-// ---------------- Photos ----------------
 class _PhotosTab extends StatefulWidget {
   const _PhotosTab();
   @override
@@ -272,9 +264,7 @@ class _PhotosTabState extends State<_PhotosTab> with AutomaticKeepAliveClientMix
   }
 }
 
-// ---------------- Small forms ----------------
 
-/// Shared dialog frame: title, fields, Cancel/Save, shows server errors.
 class _FormDialog extends StatefulWidget {
   final String title;
   final List<Widget> Function(void Function(VoidCallback) setState) fields;
@@ -347,7 +337,7 @@ class _IngredientDialogState extends State<_IngredientDialog> {
   late final _aliases = TextEditingController(text: '${widget.item?['aliases'] ?? ''}');
   late bool _seasoning = widget.item?['is_staple'] == 1;
   late int? _parent = widget.item?['parent_id'] as int?;
-  List<dynamic> _families = []; // ingredients that can be a family (not a type themselves)
+  List<dynamic> _families = [];
 
   @override
   void initState() {
@@ -493,7 +483,6 @@ class _UserDialogState extends State<_UserDialog> {
               DropdownMenuItem(value: 'user', child: Text('User')),
               DropdownMenuItem(value: 'admin', child: Text('Admin')),
             ],
-            // you can't remove your own admin role (the server blocks it too)
             onChanged: _isMe ? null : (v) => setState(() => _role = v!),
           ),
         ],

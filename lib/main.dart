@@ -7,9 +7,7 @@ void main() {
   runApp(MaterialApp(
     debugShowCheckedModeBanner: false,
     title: 'CookWhat?',
-    theme: buildTheme(), // warm yellow / amber theme, see theme.dart
-    // In web browsers Flutter only lets fingers drag lists, so sideways rows (your
-    // ingredients, hashtags) looked stuck with a mouse/trackpad. Allow every device.
+    theme: buildTheme(),
     scrollBehavior: const MaterialScrollBehavior().copyWith(
       dragDevices: {
         PointerDeviceKind.touch,
@@ -18,8 +16,6 @@ void main() {
         PointerDeviceKind.stylus,
       },
     ),
-    // On wide screens (laptop browser) show the app as a phone-width column in the middle.
-    // On phones nothing changes.
     builder: (context, child) => ColoredBox(
       color: const Color(0xFFFFE9B0),
       child: Center(

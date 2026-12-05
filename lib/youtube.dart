@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// The 11-character video id from any YouTube link, or null if it isn't one.
-/// Works with youtube.com/watch?v=ID, youtu.be/ID, /shorts/ID, /embed/ID, /live/ID, m.youtube.com.
 String? youtubeId(String? url) {
   final m = RegExp(
     r'^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/)|youtu\.be/)([\w-]{11})',
@@ -10,7 +8,6 @@ String? youtubeId(String? url) {
   return m?.group(1);
 }
 
-/// Video thumbnail with a play button. Tapping opens the YouTube app (or the browser).
 class YoutubeCard extends StatelessWidget {
   final String url;
   const YoutubeCard({super.key, required this.url});
@@ -66,7 +63,6 @@ class YoutubeCard extends StatelessWidget {
   }
 }
 
-/// Text field for a YouTube link that checks the link as you type.
 class YoutubeField extends StatelessWidget {
   final TextEditingController controller;
   const YoutubeField({super.key, required this.controller});

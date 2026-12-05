@@ -6,8 +6,6 @@ import 'package:cookwhat/posts/post_widgets.dart';
 import 'package:cookwhat/posts/post_screen.dart';
 import 'package:cookwhat/posts/post_composer.dart';
 
-/// Someone's public profile: their name and all their Explore posts.
-/// Opened by tapping a post's author.
 class UserProfileScreen extends StatefulWidget {
   final int userId;
   final String name;
@@ -95,7 +93,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               PostCard(
                 key: ValueKey(p['id']),
                 post: p,
-                openAuthor: false, // already on their profile
+                openAuthor: false,
                 onOpen: () async {
                   final changed = await Navigator.push<bool>(
                       context, MaterialPageRoute(builder: (_) => PostScreen(post: p)));

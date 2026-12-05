@@ -3,11 +3,10 @@ import 'package:cookwhat/theme.dart';
 import 'package:cookwhat/rating.dart';
 import 'package:cookwhat/recipe_image.dart';
 
-/// Big appetising meal card: photo on top with rating + time badges, details below.
 class MealCard extends StatelessWidget {
   final Map recipe;
-  final String? subtitle; // e.g. "Easy • Egg" or "by Phone T."
-  final Widget? info; // e.g. "Buy: egg" / "Nothing to buy"
+  final String? subtitle;
+  final Widget? info;
   final VoidCallback onTap;
   const MealCard({super.key, required this.recipe, required this.onTap, this.subtitle, this.info});
 
@@ -21,7 +20,6 @@ class MealCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Stack(children: [
             recipeImage(r, width: double.infinity, height: 150),
-            // soft shade at the bottom so the photo blends into the card
             Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -78,7 +76,6 @@ class MealCard extends StatelessWidget {
       );
 }
 
-/// Little pill for "Nothing to buy" / "Buy: …" lines.
 Widget infoPill(IconData icon, String text, Color color) => Row(children: [
       Icon(icon, size: 16, color: color),
       const SizedBox(width: 4),

@@ -6,10 +6,8 @@ import 'package:cookwhat/theme.dart';
 import 'package:cookwhat/recipe_image.dart';
 import 'package:cookwhat/posts/user_profile_screen.dart';
 
-/// #hashtags in any language (keeps Thai vowel/tone marks). Same rule as the server.
 final hashtagPattern = RegExp(r'#[\p{L}\p{M}\p{N}_]+', unicode: true);
 
-/// "just now", "5 min ago", "3 h ago", "2 d ago", or a date.
 String timeAgo(dynamic iso) {
   final t = DateTime.tryParse('${iso ?? ''}');
   if (t == null) return '';
@@ -22,10 +20,9 @@ String timeAgo(dynamic iso) {
   return '${l.day}/${l.month}/${l.year}';
 }
 
-/// Post text where #hashtags are highlighted and tappable.
 class HashtagText extends StatelessWidget {
   final String text;
-  final ValueChanged<String>? onTag; // gets the tag without '#', lowercase
+  final ValueChanged<String>? onTag;
   final int? maxLines;
   final TextStyle? style;
   const HashtagText(this.text, {super.key, this.onTag, this.maxLines, this.style});
@@ -61,14 +58,13 @@ Widget avatar(String name, {double radius = 20, bool highlight = false}) => Circ
               fontWeight: FontWeight.w800, color: AppColors.brown, fontSize: radius * 0.8)),
     );
 
-/// A post in the feed: author, text with #tags, photo, ❤️ like and 💬 comments.
 class PostCard extends StatefulWidget {
   final Map post;
   final ValueChanged<String>? onTag;
-  final VoidCallback? onOpen; // open comments
+  final VoidCallback? onOpen;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
-  final bool openAuthor; // tap the name/avatar to open their profile
+  final bool openAuthor;
   const PostCard({
     super.key,
     required this.post,
@@ -89,7 +85,6 @@ class _PostCardState extends State<PostCard> {
 
   Future<void> _like() async {
     if (_busy) return;
-    // update straight away, then confirm with the server
     final before = (p['liked'] == true, (p['like_count'] as num?)?.toInt() ?? 0);
     setState(() {
       _busy = true;
@@ -173,7 +168,7 @@ class _PostCardState extends State<PostCard> {
         if (image.isNotEmpty)
           GestureDetector(
             onTap: widget.onOpen,
-            onDoubleTap: liked ? null : _like, // double-tap the photo to like
+            onDoubleTap: liked ? null : _like,
             child: recipeImage({'image_url': image}, width: double.infinity, height: 260),
           ),
         Padding(

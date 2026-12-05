@@ -9,7 +9,7 @@ void main() {
   test('finds the step time', () {
     expect(stepDuration('Fry 3 minutes until golden'), const Duration(minutes: 3));
     expect(stepDuration('Stir 30 seconds'), const Duration(seconds: 30));
-    expect(stepDuration('Fry 5-6 minutes'), const Duration(minutes: 5)); // lower number
+    expect(stepDuration('Fry 5-6 minutes'), const Duration(minutes: 5));
     expect(stepDuration('Soak at least 2 hours'), const Duration(hours: 2));
     expect(stepDuration('Boil 2 cups of water, about 3 minutes'), const Duration(minutes: 3));
     expect(stepDuration('Add 1 tbsp soy sauce and 2 eggs'), isNull);

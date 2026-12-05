@@ -14,20 +14,19 @@ class TabMenu extends StatefulWidget {
 
 class _TabMenuState extends State<TabMenu> {
   int _index = 0;
-  List<String> _exploreTags = []; // set by Home: "see posts about my ingredients"
+  List<String> _exploreTags = [];
 
   @override
   Widget build(BuildContext context) {
     const profile = ProfileScreen();
 
-    // The Admin tab only exists for admins (the server checks again on every request)
     final tabs = <(NavigationDestination, Widget)>[
       (
         const NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
         HomeScreen(
           onSeePosts: (tags) => setState(() {
             _exploreTags = tags;
-            _index = 1; // Explore tab
+            _index = 1;
           }),
         ),
       ),

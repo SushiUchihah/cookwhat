@@ -7,7 +7,6 @@ import 'package:cookwhat/session.dart';
 import 'package:cookwhat/theme.dart';
 import 'package:cookwhat/login_screen.dart';
 
-/// Profile: who you are, edit your name, a kitchen tip of the day, logout.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
   @override
@@ -20,7 +19,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _lname = TextEditingController(text: '${currentUser?['lname'] ?? ''}');
   bool _editing = false;
   bool _saving = false;
-  Map? _tip; // from assets/data/tips.json
+  Map? _tip;
 
   @override
   void initState() {
@@ -35,11 +34,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
-  /// Reads the local tips file that ships with the app (no internet needed).
   Future<void> _loadTip() async {
     final text = await rootBundle.loadString('assets/data/tips.json');
     final tips = json.decode(text) as List;
-    // same tip all day, a new one tomorrow
     final day = DateTime.now().difference(DateTime(2026)).inDays;
     if (mounted) setState(() => _tip = tips[day % tips.length] as Map);
   }
@@ -84,7 +81,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(children: [
-        // ---- header ----
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
@@ -113,7 +109,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         const SizedBox(height: 16),
 
-        // ---- edit name ----
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -121,7 +116,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
 
-        // ---- tip of the day (local file) ----
         if (_tip != null)
           Card(
             color: AppColors.butter,
@@ -140,7 +134,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         const SizedBox(height: 16),
 
-        // ---- logout ----
         SizedBox(
           width: double.infinity,
           height: 48,

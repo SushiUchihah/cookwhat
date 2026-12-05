@@ -88,15 +88,12 @@ void main() {
       ['chicken breast', 'main', 1], ['chicken drumstick', 'main', 1],
     ]);
 
-    // typed just "chicken": everything with chicken can be cooked
     for (final r in [plain, drums, eitherCut]) {
       expect(matchRecipe(r, {'chicken'}, family)!.missing, isEmpty);
     }
-    // typed "chicken breast": plain chicken and the swap group work, drumsticks must be bought
     expect(matchRecipe(plain, {'chicken breast'}, family)!.missing, isEmpty);
     expect(matchRecipe(eitherCut, {'chicken breast'}, family)!.missing, isEmpty);
-    expect(matchRecipe(drums, {'chicken breast'}, family), isNull); // doesn't use your breast at all
-    // "uses 1 of your 1" counts the student's own word once, even with two cuts in the recipe
+    expect(matchRecipe(drums, {'chicken breast'}, family), isNull);
     final m = matchRecipe(eitherCut, {'chicken'}, family)!;
     expect(m.used, ['chicken']);
     expect(m.tier, Tier.perfect);

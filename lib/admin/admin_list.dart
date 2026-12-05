@@ -2,20 +2,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cookwhat/api.dart';
 
-/// Searchable admin list: search box, results, tap to edit, 🗑 to delete, + to add.
 class AdminList extends StatefulWidget {
-  final String path; // e.g. '/admin/users'
+  final String path;
   final String searchHint;
-  final Map<String, String> filters; // extra filter chips: label -> query string ('' = none)
+  final Map<String, String> filters;
   final Widget? Function(Map item)? leading;
   final String Function(Map item) title;
   final String? Function(Map item)? subtitle;
   final Widget? Function(Map item)? badge;
 
-  /// Open the add (item == null) or edit form. Return true when something was saved.
   final Future<bool?> Function(BuildContext context, Map? item) onEdit;
 
-  /// Confirmation text, or null if this item can't be deleted (e.g. yourself).
   final String? Function(Map item) deleteQuestion;
   final String Function(Map item) deletePath;
 
@@ -46,7 +43,7 @@ class _AdminListState extends State<AdminList> with AutomaticKeepAliveClientMixi
   String _filter = '';
 
   @override
-  bool get wantKeepAlive => true; // keep the list when switching tabs
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -219,7 +216,6 @@ class _AdminListState extends State<AdminList> with AutomaticKeepAliveClientMixi
   }
 }
 
-/// Small coloured label, e.g. ADMIN or SEASONING.
 Widget tag(String text, Color color) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(

@@ -4,7 +4,6 @@ import 'package:cookwhat/theme.dart';
 import 'package:cookwhat/meal_card.dart';
 import 'package:cookwhat/recipe_detail_screen.dart';
 
-/// Meals the student ❤️ liked. Tap ❤️ again on a meal to remove it.
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
   @override
@@ -50,13 +49,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         builder: (_) => RecipeDetailScreen(recipe: r, have: const {}),
       ),
     );
-    // drop meals that were un-liked on the meal page
     if (mounted) setState(() => _meals.removeWhere((m) => m['liked'] != true));
   }
 
   @override
   Widget build(BuildContext context) {
-    // header + (spinner | error | empty | the meals)
     final header = <Widget>[
       const Text(
         'Favorites ❤️',
@@ -101,7 +98,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
     return RefreshIndicator(
       onRefresh: _load,
-      // ListView.builder only builds the cards that are on screen
       child: ListView.builder(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         itemCount: header.length + (showMeals ? _meals.length : 0),

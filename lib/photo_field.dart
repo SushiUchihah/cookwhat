@@ -3,13 +3,11 @@ import 'package:image_picker/image_picker.dart';
 import 'package:cookwhat/api.dart';
 import 'package:cookwhat/recipe_image.dart';
 
-/// Photo preview with Gallery / Camera / Remove. Uploads the picked photo and
-/// reports the new URL through [onChanged] ('' when removed).
 class PhotoField extends StatefulWidget {
   final String url;
   final ValueChanged<String> onChanged;
   final ValueChanged<bool>? onUploading;
-  final List<String> categories; // only for the placeholder emoji
+  final List<String> categories;
   const PhotoField({
     super.key,
     required this.url,
@@ -33,10 +31,10 @@ class _PhotoFieldState extends State<PhotoField> {
   Future<void> _pick(ImageSource source) async {
     final file = await ImagePicker().pickImage(
       source: source,
-      maxWidth: 1280, // keeps uploads small and fast
+      maxWidth: 1280,
       imageQuality: 80,
     );
-    if (file == null) return; // cancelled
+    if (file == null) return;
     _setUploading(true);
     try {
       widget.onChanged(await uploadPhoto(file));

@@ -4,21 +4,19 @@ import 'package:cookwhat/utils.dart';
 import 'package:cookwhat/photo_field.dart';
 import 'package:cookwhat/youtube.dart';
 
-/// One ingredient line in the editor.
 class _Line {
   final int id;
   final String name;
   final bool seasoning;
-  String role; // main | required | optional
-  int? group; // swap group: same number = "any one of these"
+  String role;
+  int? group;
   final TextEditingController sub;
   _Line(this.id, this.name, this.seasoning, {this.role = 'required', this.group, String? substitute})
       : sub = TextEditingController(text: substitute ?? '');
 }
 
-/// Admin editor for any meal (system or user post): everything the matching uses.
 class MealEditor extends StatefulWidget {
-  final Map? recipe; // null = new meal
+  final Map? recipe;
   const MealEditor({super.key, this.recipe});
 
   @override
@@ -309,7 +307,6 @@ class _MealEditorState extends State<MealEditor> {
       );
 }
 
-/// Bottom sheet to search and pick one ingredient.
 class _IngredientPicker extends StatefulWidget {
   final List<dynamic> ingredients;
   const _IngredientPicker({required this.ingredients});

@@ -4,7 +4,6 @@ import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:cookwhat/config.dart';
 import 'package:cookwhat/session.dart';
 
-/// Error with a message the server sent (e.g. "Admins only", "Username already used").
 class ApiError implements Exception {
   final int status;
   final String message;
@@ -13,12 +12,9 @@ class ApiError implements Exception {
   String toString() => message;
 }
 
-/// Calls the API with the login token and returns the decoded JSON.
-/// CRUD: GET = read, POST = create, PUT = update, DELETE = delete.
-/// Throws [ApiError] with the server's message when something goes wrong.
 Future<dynamic> api(String method, String path, {Object? body}) async {
   final url = Uri.parse('$baseUrl$path');
-  final headers = authHeaders(); // Content-Type + "Authorization: Bearer <token>"
+  final headers = authHeaders();
   final data = body == null ? null : jsonEncode(body);
   final Future<http.Response> call = switch (method) {
     'GET' => http.get(url, headers: headers),
@@ -36,7 +32,6 @@ Future<dynamic> api(String method, String path, {Object? body}) async {
   return _decode(res);
 }
 
-/// Turns the server's answer into JSON, or throws ApiError with its message.
 dynamic _decode(http.Response res) {
   dynamic data;
   try {
@@ -51,8 +46,6 @@ dynamic _decode(http.Response res) {
   return data;
 }
 
-/// Uploads a picked photo and returns its URL (/uploads/... locally, https://... on Vercel).
-/// Reads the photo's bytes (not a file path), so it works on phones AND in web browsers.
 Future<String> uploadPhoto(XFile file) async {
   var name = file.name.isEmpty ? 'photo.jpg' : file.name;
   if (!RegExp(r'\.(jpe?g|png|webp)$', caseSensitive: false).hasMatch(name)) name = '$name.jpg';

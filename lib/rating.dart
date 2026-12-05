@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cookwhat/theme.dart';
 
-/// Read-only stars, e.g. ★★★★☆ for 4.3 (half stars shown).
 class Stars extends StatelessWidget {
   final double value;
   final double size;
@@ -22,7 +21,6 @@ class Stars extends StatelessWidget {
       ]);
 }
 
-/// Tap-to-rate stars (1-5).
 class StarPicker extends StatelessWidget {
   final int value;
   final ValueChanged<int> onChanged;
@@ -50,7 +48,6 @@ class StarPicker extends StatelessWidget {
       ]);
 }
 
-/// Small "★ 4.5 (12)" badge for cards.
 class RatingBadge extends StatelessWidget {
   final Map recipe;
   const RatingBadge(this.recipe, {super.key});

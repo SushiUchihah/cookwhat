@@ -6,7 +6,6 @@ import 'package:cookwhat/posts/post_widgets.dart';
 import 'package:cookwhat/posts/post_composer.dart';
 import 'package:cookwhat/auto_refresh.dart';
 
-/// One post with its comments. Returns true when the post was edited or deleted.
 class PostScreen extends StatefulWidget {
   final Map post;
   final ValueChanged<String>? onTag;
@@ -203,7 +202,6 @@ class _PostScreenState extends State<PostScreen> {
                         ]),
                       ),
                     ),
-                    // writer: edit + delete. Post owner / admin: delete only.
                     if (c['user_id'] == currentUser?['id'])
                       PopupMenuButton<String>(
                         tooltip: 'Your comment',

@@ -13,7 +13,6 @@ import 'package:cookwhat/auto_refresh.dart';
 import 'package:cookwhat/api.dart';
 
 class HomeScreen extends StatefulWidget {
-  /// Opens Explore showing posts tagged with these ingredients (#egg, #mama…)
   final void Function(List<String> tags)? onSeePosts;
   const HomeScreen({super.key, this.onSeePosts});
   @override
@@ -21,7 +20,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Things students usually have from a convenience store
   static const _quickPicks = [
     'egg',
     'instant noodles',
@@ -39,33 +37,27 @@ class _HomeScreenState extends State<HomeScreen> {
   static final _separators = RegExp(r'[,،、;]');
 
   List<dynamic> _recipes = [];
-  List<dynamic> _foods = []; // ingredients a student can type (no seasonings)
+  List<dynamic> _foods = [];
   Map<String, Set<String>> _family =
-      {}; // chicken breast <-> chicken, see buildFamilies
+      {};
   List<String> _categories = [];
   final Set<String> _have = {};
   final _search = TextEditingController();
   final _focus = FocusNode();
-  // Quick add panel. It is NOT tied to "search box has focus" at the moment of the tap:
-  // in a web browser any tap on the page first drops the focus, which used to hide the
-  // chips before the tap landed (quick add did nothing). Now it opens with the search box,
-  // stays open while chips are tapped, and closes with "Done" or when the list is scrolled.
   bool _helpOpen = false;
   bool _chipTapped = false;
-  DateTime _closedAt = DateTime(2000); // when "Done" was tapped
+  DateTime _closedAt = DateTime(2000);
   bool _loading = true;
   String? _error;
   late final AutoRefresher _auto;
 
-  // How many Explore posts use the student's ingredients (shown as a small link, not a list)
   int _communityCount = 0;
   String _communityKey = '';
 
-  // Filters (behind the filter button)
   String _category = 'All';
   bool _nothingToBuy = false;
-  int? _maxMinutes; // null = any time
-  String _sort = 'best'; // see _sorts
+  int? _maxMinutes;
+  String _sort = 'best';
 
   static const _sorts = {
     'best': 'Best match',
@@ -91,12 +83,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     _focus.addListener(() {
       if (_focus.hasFocus) {
-        // don't reopen right after "Done" (the browser may hand the focus straight back)
         if (DateTime.now().difference(_closedAt).inMilliseconds > 800) {
           setState(() => _helpOpen = true);
         }
       } else {
-        // wait a moment: if the focus was lost because a chip was tapped, stay open
         Future.delayed(const Duration(milliseconds: 350), () {
           if (!mounted) return;
           if (!_focus.hasFocus && !_chipTapped) {
@@ -117,7 +107,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  /// [silent] = background refresh: no spinner, and keep the old data if it fails.
   Future<void> _load({bool silent = false}) async {
     if (!silent) {
       setState(() {
@@ -148,7 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
             .toList();
         _loading = false;
         _error = null;
-        if (silent) _communityKey = ''; // also refresh "From the community"
+        if (silent) _communityKey = '';
       });
     } catch (e) {
       if (silent || !mounted) return;
@@ -159,9 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // ---------- Search ----------
 
-  /// Ingredients matching a typed word (name or other names like "mama").
   List<String> _matches(String text) {
     final q = text.trim().toLowerCase();
     if (q.isEmpty) return [];
@@ -181,7 +168,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return hits.take(8).toList();
   }
 
-  /// Best ingredient for one typed word: exact name or other name first, else the top suggestion.
   String? _bestMatch(String term) {
     final q = term.trim().toLowerCase();
     if (q.isEmpty) return null;
@@ -198,8 +184,6 @@ class _HomeScreenState extends State<HomeScreen> {
     _search.clear();
   });
 
-  /// Handles typed lists like "chicken, egg, mushroom".
-  /// Every finished word (before a comma) becomes a chip; with [all] the last word too.
   void _addTyped({bool all = false}) {
     final parts = _search.text.split(_separators);
     final rest = all ? '' : parts.removeLast();
@@ -217,7 +201,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // ---------- Filters ----------
 
   bool _inCategory(Map r) =>
       _category == 'All' ||
@@ -337,7 +320,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ---------- UI ----------
 
   @override
   Widget build(BuildContext context) {
@@ -359,7 +341,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return RefreshIndicator(
       onRefresh: _load,
       child: NotificationListener<ScrollStartNotification>(
-        // scrolling the meals closes the quick add panel
         onNotification: (n) {
           if (n.dragDetails != null && _helpOpen && _search.text.isEmpty) {
             setState(() => _helpOpen = false);
@@ -386,7 +367,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Sunny greeting banner with the search bar inside.
   Widget _banner() {
     final name = '${currentUser?['fname'] ?? ''}'.trim();
     return Container(
@@ -477,7 +457,6 @@ class _HomeScreenState extends State<HomeScreen> {
     ],
   );
 
-  /// While typing: suggestions. While the box is focused but empty: quick add.
   Widget _searchHelp() {
     final typing = _search.text.trim().isNotEmpty;
     final foodNames = _foods.map((i) => '${i['name']}').toSet();
@@ -523,7 +502,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   label: Text(cap(s)),
                   visualDensity: VisualDensity.compact,
                   onPressed: () {
-                    _chipTapped = true; // keep the panel open for more taps
+                    _chipTapped = true;
                     _add(s);
                   },
                 ),
@@ -534,9 +513,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// One compact, scrollable line of what the student has.
-  /// What the student has: one line that scrolls sideways (swipe or drag),
-  /// with "Clear" pinned on the right so it never slides off the screen.
   Widget _kitchenRow() => Padding(
     padding: const EdgeInsets.only(top: 8),
     child: Row(
@@ -569,7 +545,6 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   );
 
-  /// Small removable chips so hidden filters never surprise the student.
   Widget _activeFilterRow() => Padding(
     padding: const EdgeInsets.only(top: 4),
     child: Wrap(
@@ -593,7 +568,6 @@ class _HomeScreenState extends State<HomeScreen> {
     onDeleted: () => setState(clear),
   );
 
-  /// Hashtags that mean the student's ingredients: "instant noodles" -> instantnoodles, instant_noodles, mama…
   List<String> _tagsFor(Set<String> have) {
     final tags = <String>{};
     for (final h in have) {
@@ -614,7 +588,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return tags.toList();
   }
 
-  /// Called from build: reloads community posts only when the ingredients change.
   void _refreshCommunity() {
     final key = (_have.toList()..sort()).join(',');
     if (key == _communityKey) return;
@@ -633,7 +606,6 @@ class _HomeScreenState extends State<HomeScreen> {
         .catchError((_) {});
   }
 
-  /// One slim line under the ingredients. Meals stay first; posts live in Explore.
   Widget _communityLink() => Padding(
     padding: const EdgeInsets.only(top: 8),
     child: Material(
@@ -676,7 +648,6 @@ class _HomeScreenState extends State<HomeScreen> {
         .where((r) => _inCategory(r) && _inTime(r))
         .toList();
 
-    // Nothing typed yet: browse (default: easiest and quickest first)
     if (_have.isEmpty) {
       final browse = pool.map((r) => matchRecipe(r, const {})!).toList()
         ..sort(_sort == 'best' ? _bySort('easy') : _bySort(_sort));
@@ -711,7 +682,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ];
     }
-    // A chosen sort shows one simple list instead of the match groups
     if (_sort != 'best') {
       matches.sort(_bySort(_sort));
       return [
@@ -749,14 +719,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return out;
   }
 
-  /// Sort orders for the "Sort by" filter.
   Comparator<RecipeMatch> _bySort(String sort) {
     double rating(RecipeMatch m) =>
         ((m.recipe['avg_rating'] as num?) ?? -1).toDouble();
     int ratings(RecipeMatch m) =>
         ((m.recipe['rating_count'] as num?) ?? 0).toInt();
     return switch (sort) {
-      // fewest things to buy, then uses more of yours, then easier/quicker
       'ready' =>
         (a, b) => a.missing.length != b.missing.length
             ? a.missing.length.compareTo(b.missing.length)
@@ -857,9 +825,9 @@ class _HomeScreenState extends State<HomeScreen> {
         );
         if (!mounted) return;
         if (changed == true) {
-          _load(); // meal was edited or deleted (e.g. new photo): get the fresh data
+          _load();
         } else {
-          setState(() {}); // show a new rating / like right away
+          setState(() {});
         }
       },
     );
