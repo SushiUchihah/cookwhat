@@ -15,6 +15,7 @@ CookWhat? is a cross-platform mobile and web application for students who live a
 7. [Testing](#testing)
 8. [Deployment](#deployment)
 9. [Project Structure](#project-structure)
+10. [Team](#team)
 
 ## Live Application
 
@@ -22,6 +23,8 @@ CookWhat? is a cross-platform mobile and web application for students who live a
 |---|---|
 | Web application | <https://cookwhat-ten.vercel.app> |
 | REST API | <https://dinner-api-lake.vercel.app> |
+| Application source | <https://github.com/SushiUchihah/cookwhat> |
+| API source | <https://github.com/SushiUchihah/dinner_api> |
 
 The web version runs in any modern browser on a phone or a computer. The same code base builds native Android and iOS applications.
 
@@ -71,8 +74,10 @@ Meal management, the meal editor, the ingredient catalogue with aliases, and cat
 | Networking | `http` |
 | Media | `image_picker` |
 | External links | `url_launcher` |
-| Backend | `dinner_api`: Express with TiDB (MySQL-compatible), deployed on Vercel |
+| Backend | [`dinner_api`](https://github.com/SushiUchihah/dinner_api): Express with TiDB (MySQL-compatible), deployed on Vercel |
 | Authentication | Bearer token issued at login; the user role (admin or regular user) controls access to the administration panel |
+| Security | Passwords hashed with bcrypt, JWT bearer tokens, admin check on every protected request |
+| Media storage | Vercel Blob (meal and post photos) |
 | Hosting | Vercel (web build and API) |
 
 The client communicates with the backend over a REST API. The API address is defined in a single file, `lib/config.dart`.
@@ -145,3 +150,13 @@ assets/                   Bundled data (kitchen tips)
 web/, android/, ios/, windows/, macos/, linux/   Platform targets
 deploy-web.ps1            Web build and deployment
 ```
+
+## Team
+
+Developed at Rangsit University.
+
+| Name | Student ID | Role | Responsibility |
+|---|---|---|---|
+| Phone Myat Thar | 6702884 | Frontend: Flutter Screens and UI/UX | Theme, navigation, forms and validation, ingredient search and ranked meal list, meal detail with seasoning check, shopping list and step timers, community feed, favorites, profile, reusable widgets and tests |
+| Pan Thu Zaw | 6704913 | API and Database: CRUD | Table design for recipes, ingredients, categories, reviews, favorites and posts; CRUD routes for meals, ingredients, categories, ratings, favorites, posts, hashtags, likes and comments; administration CRUD; the administration panel in the app |
+| Zaw Bo Bo Myint | 6703928 | Backend and Deployment: Server, Security, Data and Hosting | Express server and TiDB connection; registration and login with bcrypt and JWT; admin authorization; photo upload to Vercel Blob; seed data for the 50 meals; bulk photo and video loading; Vercel deployment of the API and the web build |
